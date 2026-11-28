@@ -6,6 +6,6 @@
   NEVER put a secret/service_role key in this file.
 */
 window.LALOS_SUPABASE_CONFIG = {
-  url: "https://puhosyqcxrvlhjsxmdrx.supabase.co/rest/v1/",
+  url: "https://puhosyqcxrvlhjsxmdrx.supabase.co/",
   publishableKey: "sb_publishable_TKWKnVahMm1x4hEuSkTiNg_L6uQA1yB"
 };
