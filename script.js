@@ -1,6 +1,5 @@
 // LALOS starter catalogue — illustrative sample products, not confirmed stock.
-
-const supabase = window.supabase.createClient(
+window.LALOS_SUPABASE_CLIENT = window.supabase.createClient(
   window.LALOS_SUPABASE_CONFIG.url.replace(/\/$/, ""),
   window.LALOS_SUPABASE_CONFIG.publishableKey
 );
