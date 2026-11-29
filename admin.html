@@ -354,13 +354,21 @@ async function loadAdminDashboard() {
   }
 
   panel.innerHTML = `
-    <p>STORE MANAGEMENT</p>
-    <h2>Your orders</h2>
-    <p>${orders.length} order(s) received</p>
-    <div id="admin-orders"></div>
-    <button id="admin-logout" type="button">SIGN OUT</button>
-  `;
+   <p>STORE MANAGEMENT</p>
+<h2>Your orders</h2>
+<p>${orders.length} order(s) received</p>
 
+<button id="admin-export" type="button">
+  DOWNLOAD EXCEL
+</button>
+
+<div id="admin-orders"></div>
+<button id="admin-logout" type="button">SIGN OUT</button>
+  `;
+document.querySelector("#admin-export").addEventListener(
+  "click",
+  exportOrdersToExcel
+);
   const container = document.querySelector("#admin-orders");
 
   if (!orders.length) {
