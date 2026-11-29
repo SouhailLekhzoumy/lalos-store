@@ -97,6 +97,44 @@ const checkoutMessage = document.querySelector("#checkout-message");
 
 checkoutButton.addEventListener("click", () => {
   checkoutMessage.innerHTML = `
+  
+<div class="lalos-order-summary">
+  <div class="lalos-summary-heading">
+    <span class="eyebrow">YOUR SELECTION</span>
+    <h3>Order summary</h3>
+  </div>
+
+  ${Object.entries(cart).map(([id, quantity]) => {
+    const product = products.find(item => String(item.id) === String(id));
+    if (!product) return "";
+
+    const safeName = String(product.name).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char]));
+
+    return `
+      <div class="lalos-summary-item">
+        <div class="lalos-summary-product">
+          <span>${safeName}</span>
+          <small>Quantity: ${quantity}</small>
+        </div>
+        <strong>${euro(Number(product.price) * quantity)}</strong>
+      </div>
+    `;
+  }).join("")}
+
+  <div class="lalos-summary-total">
+    <span>Subtotal</span>
+    <strong>${euro(Object.entries(cart).reduce((sum, [id, quantity]) => {
+      const product = products.find(item => String(item.id) === String(id));
+      return sum + (product ? Number(product.price) * quantity : 0);
+    }, 0))}</strong>
+  </div>
+</div>
     <form id="lalos-checkout-form" class="lalos-checkout-form">
       <label>
         Full name
