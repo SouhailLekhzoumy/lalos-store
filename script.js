@@ -135,48 +135,73 @@ checkoutButton.addEventListener("click", () => {
     }, 0))}</strong>
   </div>
 </div>
-    <form id="lalos-checkout-form" class="lalos-checkout-form">
-      <label>
-        Full name
-        <input name="customer_name" type="text" required maxlength="120">
-      </label>
+   
+<form id="lalos-checkout-form" class="lalos-checkout-form">
 
-      <label>
-        Email address
-        <input name="customer_email" type="email" required maxlength="254">
-      </label>
+  <div class="lalos-form-section">
+    <div class="lalos-form-heading">
+      <span>01</span>
+      <div>
+        <h3>Contact details</h3>
+        <p>How can we reach you?</p>
+      </div>
+    </div>
 
-      <label>
-        Phone number
-        <input name="customer_phone" type="tel" maxlength="30">
-      </label>
+    <label>
+      Full name
+      <input name="customer_name" type="text" required maxlength="120" placeholder="Your full name">
+    </label>
 
-      <label>
-        Delivery address
-        <input name="shipping_address" type="text" required maxlength="200">
-      </label>
+    <label>
+      Email address
+      <input name="customer_email" type="email" required maxlength="254" placeholder="you@example.com">
+    </label>
 
+    <label>
+      Phone number
+      <input name="customer_phone" type="tel" maxlength="30" placeholder="+34">
+    </label>
+  </div>
+
+  <div class="lalos-form-section">
+    <div class="lalos-form-heading">
+      <span>02</span>
+      <div>
+        <h3>Delivery address</h3>
+        <p>Where should we send your order?</p>
+      </div>
+    </div>
+
+    <label>
+      Street address
+      <input name="shipping_address" type="text" required maxlength="200" placeholder="Street and house number">
+    </label>
+
+    <div class="lalos-form-row">
       <label>
         City
-        <input name="shipping_city" type="text" required maxlength="100">
+        <input name="shipping_city" type="text" required maxlength="100" placeholder="City">
       </label>
 
       <label>
         Postcode
-        <input name="shipping_postcode" type="text" required maxlength="20">
+        <input name="shipping_postcode" type="text" required maxlength="20" placeholder="Postcode">
       </label>
+    </div>
 
-      <label>
-        Country
-        <input name="shipping_country" type="text" value="Spain" required maxlength="80">
-      </label>
+    <label>
+      Country
+      <input name="shipping_country" type="text" value="Spain" required maxlength="80">
+    </label>
+  </div>
 
-      <button class="button button-dark checkout-button" type="submit">
-        PLACE ORDER
-      </button>
+  <button class="button button-dark checkout-button" type="submit">
+    PLACE ORDER <span>↗</span>
+  </button>
 
-      <p id="lalos-order-status" role="status"></p>
-    </form>
+  <p id="lalos-order-status" role="status"></p>
+</form>
+
   `;
 
   const form = document.querySelector("#lalos-checkout-form");
