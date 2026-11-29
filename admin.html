@@ -132,6 +132,65 @@
       window.LALOS_SUPABASE_CONFIG.publishableKey
     );
 
+async function loadAdminDashboard() {
+  const panel = document.querySelector(".admin-panel");
+
+  const { data: orders, error } = await adminClient
+    .from("orders")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    document.querySelector("#admin-message").textContent =
+      "Unable to load orders: " + error.message;
+    return;
+  }
+
+  panel.innerHTML = `
+    <p>STORE MANAGEMENT</p>
+    <h2>Your orders</h2>
+    <p>${orders.length} order(s) received</p>
+    <div id="admin-orders"></div>
+    <button id="admin-logout" type="button">SIGN OUT</button>
+  `;
+
+  const container = document.querySelector("#admin-orders");
+
+  if (!orders.length) {
+    container.textContent = "No orders received yet.";
+    return;
+  }
+
+  orders.forEach(order => {
+    const card = document.createElement("article");
+    card.style.cssText =
+      "padding:20px 0;border-bottom:1px solid #ded9cf;overflow-wrap:anywhere;";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Order " + order.id;
+
+    const details = document.createElement("p");
+    details.textContent =
+      `${order.customer_name} · ${order.customer_email} · ${order.shipping_city}`;
+
+    const total = document.createElement("p");
+    total.textContent =
+      "Total: €" + Number(order.total_amount).toFixed(2);
+
+    const status = document.createElement("p");
+    status.textContent =
+      "Status: " + order.status + " · Payment: " + order.payment_status;
+
+    card.append(heading, details, total, status);
+    container.appendChild(card);
+  });
+
+  document.querySelector("#admin-logout").addEventListener("click", async () => {
+    await adminClient.auth.signOut();
+    window.location.reload();
+  });
+}
+
     document.querySelector("#admin-login").addEventListener("submit", async (event) => {
       event.preventDefault();
 
