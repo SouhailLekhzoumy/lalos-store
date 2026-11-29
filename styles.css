@@ -277,3 +277,31 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* LALOS — FULL CHECKOUT DRAWER SCROLL */
+
+#cart-drawer {
+  height: 100vh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b9ad9b transparent;
+}
+
+#cart-drawer .cart-items {
+  flex: 0 0 auto;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+#cart-drawer .cart-foot {
+  flex: 0 0 auto;
+}
+
+#cart-drawer .lalos-checkout-form,
+#cart-drawer .lalos-order-summary {
+  flex-shrink: 0;
+}
