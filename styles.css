@@ -305,3 +305,82 @@
 #cart-drawer .lalos-order-summary {
   flex-shrink: 0;
 }
+
+/* LALOS — PREMIUM ORDER CONFIRMATION */
+
+.lalos-order-confirmation {
+  padding: 28px 22px;
+  margin-top: 20px;
+  border: 1px solid #e8e3d9;
+  border-radius: 14px;
+  background: #fffefa;
+  text-align: center;
+  color: #24221e;
+}
+
+.lalos-confirmation-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 20px;
+  border: 1px solid #c9b99d;
+  border-radius: 50%;
+  color: #8a795f;
+  font-size: 23px;
+}
+
+.lalos-order-confirmation h3 {
+  margin: 12px 0;
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -.6px;
+}
+
+.lalos-confirmation-text {
+  max-width: 290px;
+  margin: 0 auto 24px;
+  color: #827b70;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.lalos-confirmation-details {
+  padding: 16px;
+  border-radius: 9px;
+  background: #f7f5f0;
+  text-align: left;
+}
+
+.lalos-confirmation-details div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 0;
+  border-bottom: 1px solid #e8e3d9;
+}
+
+.lalos-confirmation-details div:last-child {
+  border-bottom: 0;
+}
+
+.lalos-confirmation-details span {
+  color: #918a7e;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.lalos-confirmation-details strong {
+  color: #292720;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.lalos-confirmation-note {
+  margin: 20px 0 0;
+  color: #918a7e;
+  font-size: 11px;
+  line-height: 1.7;
+}
