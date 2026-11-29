@@ -1,9 +1,9 @@
+// LALOS starter catalogue — illustrative sample products, not confirmed stock.
 
 const supabase = window.supabase.createClient(
   window.LALOS_SUPABASE_CONFIG.url.replace(/\/$/, ""),
   window.LALOS_SUPABASE_CONFIG.publishableKey
 );
-// LALOS starter catalogue — illustrative sample products, not confirmed stock.
 let products = [
   {id:"fashion-01",name:"The Essential Linen Shirt",category:"Fashion",detail:"An airy everyday layer in a relaxed silhouette.",price:39,tag:"THE EVERYDAY",image:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=900&q=85"},
   {id:"fashion-02",name:"The Tailored Trouser",category:"Fashion",detail:"A clean, versatile shape made for easy styling.",price:55,tag:"NEW CLASSIC",image:"https://images.unsplash.com/photo-1506617420156-8e4536971650?auto=format&fit=crop&w=900&q=85"},
