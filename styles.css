@@ -229,3 +229,51 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+/* LALOS — CHECKOUT SECTIONS */
+
+.lalos-form-section {
+  display: grid;
+  gap: 16px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #e8e3d9;
+}
+
+.lalos-form-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin-bottom: 3px;
+}
+
+.lalos-form-heading > span {
+  color: #a18d6d;
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding-top: 4px;
+}
+
+.lalos-form-heading h3 {
+  margin: 0;
+  color: #24221e;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.lalos-form-heading p {
+  margin: 5px 0 0;
+  color: #918a7e;
+  font-size: 12px;
+}
+
+.lalos-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 380px) {
+  .lalos-form-row {
+    grid-template-columns: 1fr;
+  }
+}
