@@ -155,7 +155,7 @@
           throw new Error("This account does not have administrator access.");
         }
 
-        message.textContent = "Administrator verified. Dashboard access is being prepared.";
+        message.textContent = "Administrator verified. Loading your orders..."; await loadAdminDashboard();
       } catch (error) {
         message.textContent = error.message || "Unable to sign in.";
       } finally {
