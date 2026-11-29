@@ -91,7 +91,113 @@ document.querySelector("#cart-trigger").addEventListener("click",openCart);
 document.querySelector("#cart-close").addEventListener("click",closeCart);
 document.querySelector("#cart-overlay").addEventListener("click",closeCart);
 document.querySelector("#cart-items").addEventListener("click",e=>{ const q=e.target.closest("[data-qty]"); const rm=e.target.closest("[data-remove]"); if(q) changeQty(q.dataset.id,Number(q.dataset.qty)); if(rm){delete cart[rm.dataset.remove];saveCart();renderCart();} });
-document.querySelector("#checkout-preview").addEventListener("click",()=>{document.querySelector("#checkout-message").textContent="Checkout preview only: no order has been placed and no payment or customer details have been collected. We'll activate checkout after the business and payment setup is complete.";});
+
+const checkoutButton = document.querySelector("#checkout-preview");
+const checkoutMessage = document.querySelector("#checkout-message");
+
+checkoutButton.addEventListener("click", () => {
+  checkoutMessage.innerHTML = `
+    <form id="lalos-checkout-form" class="lalos-checkout-form">
+      <label>
+        Full name
+        <input name="customer_name" type="text" required maxlength="120">
+      </label>
+
+      <label>
+        Email address
+        <input name="customer_email" type="email" required maxlength="254">
+      </label>
+
+      <label>
+        Phone number
+        <input name="customer_phone" type="tel" maxlength="30">
+      </label>
+
+      <label>
+        Delivery address
+        <input name="shipping_address" type="text" required maxlength="200">
+      </label>
+
+      <label>
+        City
+        <input name="shipping_city" type="text" required maxlength="100">
+      </label>
+
+      <label>
+        Postcode
+        <input name="shipping_postcode" type="text" required maxlength="20">
+      </label>
+
+      <label>
+        Country
+        <input name="shipping_country" type="text" value="Spain" required maxlength="80">
+      </label>
+
+      <button class="button button-dark checkout-button" type="submit">
+        PLACE ORDER
+      </button>
+
+      <p id="lalos-order-status" role="status"></p>
+    </form>
+  `;
+
+  const form = document.querySelector("#lalos-checkout-form");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    const status = document.querySelector("#lalos-order-status");
+
+    if (!Object.keys(cart).length) {
+      status.textContent = "Your shopping bag is empty.";
+      return;
+    }
+
+    const orderItems = Object.entries(cart).map(([id, quantity]) => ({
+      product_id: id,
+      quantity
+    }));
+
+    submitButton.disabled = true;
+    submitButton.textContent = "SUBMITTING...";
+
+    try {
+      const { data, error } =
+        await window.LALOS_SUPABASE_CLIENT.functions.invoke(
+          "create-order",
+          {
+            body: {
+              ...Object.fromEntries(new FormData(form).entries()),
+              items: orderItems
+            }
+          }
+        );
+
+      if (error) throw error;
+      if (!data?.success) {
+        throw new Error(data?.error || "Order could not be submitted.");
+      }
+
+      cart = {};
+      saveCart();
+      renderCart();
+
+      checkoutMessage.textContent =
+        `Thank you! Your order ${data.order_id} has been received. Total: ${euro(data.total)}. Payment has not been taken.`;
+
+      checkoutButton.disabled = true;
+
+    } catch (error) {
+      console.error("LALOS checkout error:", error);
+      status.textContent =
+        error.message || "Something went wrong. Please try again.";
+      submitButton.disabled = false;
+      submitButton.textContent = "PLACE ORDER";
+    }
+  });
+});
+
 grid.addEventListener("click", event => {
   const add=event.target.closest("[data-add-id]"); const open=event.target.closest("[data-product-id]");
   if(add){const p=products.find(x=>x.id===add.dataset.addId);if(p)addToCart(p);return;}
