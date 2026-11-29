@@ -246,10 +246,44 @@ checkoutButton.addEventListener("click", () => {
       saveCart();
       renderCart();
 
-      checkoutMessage.textContent =
-        `Thank you! Your order ${data.order_id} has been received. Total: ${euro(data.total)}. Payment has not been taken.`;
+      
+checkoutMessage.innerHTML = `
+  <div class="lalos-order-confirmation">
+    <div class="lalos-confirmation-icon">✓</div>
 
-      checkoutButton.disabled = true;
+    <p class="eyebrow">LALOS CUSTOMER CARE</p>
+
+    <h3>Thank you for your order.</h3>
+
+    <p class="lalos-confirmation-text">
+      Your selection has been successfully received.
+      We're delighted to have you with us.
+    </p>
+
+    <div class="lalos-confirmation-details">
+      <div>
+        <span>Order reference</span>
+        <strong>${String(data.order_id)}</strong>
+      </div>
+      <div>
+        <span>Order total</span>
+        <strong>${euro(data.total)}</strong>
+      </div>
+      <div>
+        <span>Payment status</span>
+        <strong>Awaiting payment</strong>
+      </div>
+    </div>
+
+    <p class="lalos-confirmation-note">
+      No payment has been collected. We'll provide payment
+      instructions once checkout is officially activated.
+    </p>
+  </div>
+`;
+
+checkoutButton.hidden = true;
+
 
     } catch (error) {
       console.error("LALOS checkout error:", error);
