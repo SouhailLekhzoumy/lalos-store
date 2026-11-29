@@ -255,6 +255,90 @@ body {
       window.LALOS_SUPABASE_CONFIG.publishableKey
     );
 
+async function exportOrdersToExcel() {
+  const button = document.querySelector("#admin-export");
+
+  button.disabled = true;
+  button.textContent = "PREPARING EXCEL...";
+
+  try {
+    const { data: orders, error: ordersError } = await adminClient
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (ordersError) throw ordersError;
+
+    if (!orders || !orders.length) {
+      throw new Error("There are no orders to export yet.");
+    }
+
+    const orderIds = orders.map(order => order.id);
+
+    const { data: items, error: itemsError } = await adminClient
+      .from("order_items")
+      .select("*")
+      .in("order_id", orderIds);
+
+    if (itemsError) throw itemsError;
+
+    const orderRows = orders.map(order => ({
+      "Order ID": order.id,
+      "Date": order.created_at,
+      "Customer": order.customer_name,
+      "Email": order.customer_email,
+      "Phone": order.customer_phone,
+      "Address": order.shipping_address,
+      "City": order.shipping_city,
+      "Postcode": order.shipping_postcode,
+      "Country": order.shipping_country,
+      "Order Status": order.status,
+      "Payment Status": order.payment_status,
+      "Total (€)": Number(order.total_amount)
+    }));
+
+    const itemRows = (items || []).map(item => ({
+      "Order ID": item.order_id,
+      "Product": item.product_name,
+      "Quantity": item.quantity,
+      "Unit Price (€)": Number(item.unit_price),
+      "Line Total (€)": Number(item.unit_price) * Number(item.quantity)
+    }));
+
+    const workbook = XLSX.utils.book_new();
+
+    const ordersSheet = XLSX.utils.json_to_sheet(orderRows);
+    const itemsSheet = XLSX.utils.json_to_sheet(itemRows);
+
+    ordersSheet["!cols"] = [
+      { wch: 38 }, { wch: 22 }, { wch: 25 },
+      { wch: 32 }, { wch: 18 }, { wch: 30 },
+      { wch: 20 }, { wch: 15 }, { wch: 18 },
+      { wch: 16 }, { wch: 16 }, { wch: 15 }
+    ];
+
+    itemsSheet["!cols"] = [
+      { wch: 38 }, { wch: 32 }, { wch: 12 },
+      { wch: 18 }, { wch: 18 }
+    ];
+
+    XLSX.utils.book_append_sheet(workbook, ordersSheet, "Orders");
+    XLSX.utils.book_append_sheet(workbook, itemsSheet, "Order Items");
+
+    const today = new Date().toISOString().slice(0, 10);
+    XLSX.writeFile(workbook, `LALOS-Orders-${today}.xlsx`);
+
+    button.textContent = "EXCEL DOWNLOADED";
+
+  } catch (error) {
+    alert("Excel export failed: " + error.message);
+    button.textContent = "EXPORT TO EXCEL";
+
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function loadAdminDashboard() {
   const panel = document.querySelector(".admin-panel");
 
