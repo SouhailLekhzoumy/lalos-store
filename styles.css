@@ -76,3 +76,97 @@
 /* Demo shopping bag — no checkout or payment processing */
 .header-actions{display:flex;align-items:center;gap:25px}.cart-trigger{border:0;background:none;color:var(--ink);font:11px var(--sans);cursor:pointer;padding:8px 0}.cart-trigger span{display:inline-grid;place-items:center;min-width:19px;height:19px;margin-left:5px;border:1px solid var(--line);border-radius:50%;font-size:9px}.add-to-bag{display:block;margin-top:12px;width:100%;padding:11px 0;border:1px solid var(--ink);background:transparent;color:var(--ink);font:9px var(--sans);letter-spacing:.1em;cursor:pointer;transition:.2s}.add-to-bag:hover{background:var(--ink);color:var(--paper)}.cart-overlay{position:fixed;inset:0;background:#17161380;z-index:20}.cart-drawer{position:fixed;z-index:21;right:0;top:0;height:100dvh;width:min(440px,100%);background:var(--paper);padding:30px;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .3s ease;box-shadow:-15px 0 50px #0001}.cart-drawer.is-open{transform:translateX(0)}.cart-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:20px}.cart-head .eyebrow{margin-bottom:8px}.cart-head h2{font:500 32px var(--display);letter-spacing:-.06em;margin:0}.cart-close{border:0;background:none;font-size:28px;cursor:pointer}.cart-items{overflow:auto;flex:1;padding:20px 0}.cart-empty{font:18px var(--serif);color:#777168;padding:30px 0}.cart-line{display:grid;grid-template-columns:86px 1fr;gap:15px;padding:0 0 18px;margin-bottom:18px;border-bottom:1px solid var(--line)}.cart-line img{width:86px;height:105px;object-fit:cover}.cart-line-info{display:flex;flex-direction:column;gap:8px;font-size:11px}.cart-line-info strong{font-weight:600}.qty-control{display:flex;align-items:center;gap:12px;margin-top:auto}.qty-control button{border:1px solid var(--line);background:transparent;width:25px;height:25px;cursor:pointer}.qty-control .remove-item{border:0;width:auto;text-decoration:underline;font-size:9px;margin-left:auto}.cart-foot{border-top:1px solid var(--line);padding-top:18px}.cart-total{display:flex;justify-content:space-between;font-size:13px}.cart-disclaimer{font-size:10px;line-height:1.6;color:#777168;margin:15px 0}.checkout-button{width:100%;justify-content:space-between;cursor:pointer}.checkout-message{font-size:10px;line-height:1.6;color:#716c63}.cart-open{overflow:hidden}
 @media(max-width:640px){.header-actions{gap:0}.cart-trigger{margin-right:15px}.header-cta{display:none}.cart-drawer{padding:24px}.add-to-bag{font-size:8px}}
+
+/* =================================
+   LALOS — PREMIUM CHECKOUT
+================================= */
+
+.lalos-checkout-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+  padding: 26px 22px;
+  background: #f7f5f0;
+  border: 1px solid #e8e3d9;
+  border-radius: 14px;
+  color: #24221e;
+  font-family: inherit;
+  box-shadow: 0 12px 35px rgba(30, 25, 18, 0.06);
+}
+
+.lalos-checkout-form label {
+  display: grid;
+  gap: 8px;
+  color: #5e594f;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+}
+
+.lalos-checkout-form input {
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 1px solid #ded9cf;
+  border-radius: 7px;
+  outline: none;
+  background: #fffefa;
+  color: #24221e;
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.lalos-checkout-form input::placeholder {
+  color: #aaa49a;
+}
+
+.lalos-checkout-form input:focus {
+  border-color: #8d806b;
+  box-shadow: 0 0 0 3px rgba(141, 128, 107, .12);
+}
+
+.lalos-checkout-form .checkout-button {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+  border: 0;
+  border-radius: 7px;
+  background: #211f1a;
+  color: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.lalos-checkout-form .checkout-button:hover {
+  background: #8a795f;
+  transform: translateY(-1px);
+}
+
+.lalos-checkout-form .checkout-button:disabled {
+  opacity: .6;
+  cursor: wait;
+  transform: none;
+}
+
+#lalos-order-status {
+  margin: 0;
+  color: #8a493e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 480px) {
+  .lalos-checkout-form {
+    padding: 20px 16px;
+    gap: 15px;
+  }
+}
