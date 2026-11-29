@@ -170,3 +170,62 @@
     gap: 15px;
   }
 }
+
+/* LALOS — ORDER SUMMARY */
+
+.lalos-order-summary {
+  margin: 0 0 24px;
+  padding: 22px;
+  border: 1px solid #e8e3d9;
+  border-radius: 12px;
+  background: #fffefa;
+}
+
+.lalos-summary-heading {
+  margin-bottom: 18px;
+}
+
+.lalos-summary-heading h3 {
+  margin: 7px 0 0;
+  color: #24221e;
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.lalos-summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid #eeeae2;
+}
+
+.lalos-summary-product {
+  display: grid;
+  gap: 5px;
+  color: #292720;
+  font-size: 13px;
+}
+
+.lalos-summary-product small {
+  color: #918a7e;
+  font-size: 11px;
+}
+
+.lalos-summary-item strong,
+.lalos-summary-total strong {
+  color: #292720;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.lalos-summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 18px;
+  color: #292720;
+  font-size: 13px;
+  font-weight: 600;
+}
