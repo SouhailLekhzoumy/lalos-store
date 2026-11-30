@@ -214,6 +214,51 @@ body {
   }
 }
 
+.order-card {
+  background: #fffdf9;
+  border: 1px solid #e8e1d6;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 18px;
+  box-shadow: 0 5px 18px rgba(30, 25, 18, 0.045);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.order-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px rgba(30, 25, 18, 0.08);
+}
+
+.order-card h3 {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+  margin-bottom: 12px;
+}
+
+.order-card p {
+  color: #625d54;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.order-card button {
+  margin: 8px 8px 0 0;
+  padding: 11px 16px;
+  border: 1px solid #24211c;
+  border-radius: 6px;
+  background: #24211c;
+  color: #fffdf9;
+  font-size: 10px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.order-card button:hover {
+  background: #b7a58a;
+  border-color: #b7a58a;
+  color: #171613;
+}
+
   </style>
 </head>
 <body>
@@ -425,7 +470,7 @@ function renderFilteredOrders() {
   });
 
   filteredOrders.forEach(order => {
-  const card = document.createElement("article");
+  const card = document.createElement("article"); card.className = "order-card";
   card.style.cssText =
     "padding:20px 0;border-bottom:1px solid #ded9cf;overflow-wrap:anywhere;";
 
