@@ -444,6 +444,58 @@ async function exportOrdersToExcel() {
   }
 }
 
+async function loadAdminProducts() {
+  const container = document.querySelector("#admin-products");
+
+  if (!container) return;
+
+  container.innerHTML = "<p>Loading catalogue...</p>";
+
+  const { data: products, error } = await adminClient
+    .from("products")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = "Could not load products: " + error.message;
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!products || products.length === 0) {
+    container.textContent = "No products found.";
+    return;
+  }
+
+  const count = document.createElement("p");
+  count.textContent = products.length + " products in your catalogue";
+  container.appendChild(count);
+
+  products.forEach(product => {
+    const card = document.createElement("article");
+    card.className = "order-card";
+
+    const name = document.createElement("h3");
+    name.textContent = product.name;
+
+    const category = document.createElement("p");
+    category.textContent = "CATEGORY: " + product.category;
+
+    const price = document.createElement("p");
+    price.textContent = "PRICE: €" +
+      Number(product.price).toFixed(2);
+
+    const availability = document.createElement("p");
+    availability.textContent = product.active
+      ? "STATUS: ACTIVE"
+      : "STATUS: INACTIVE";
+
+    card.append(name, category, price, availability);
+    container.appendChild(card);
+  });
+}
+
 async function loadAdminDashboard() {
   const panel = document.querySelector(".admin-panel");
 
