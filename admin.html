@@ -259,6 +259,55 @@ body {
   color: #171613;
 }
 
+.order-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  background: #eee9df;
+  color: #51483c;
+}
+
+.status-pending {
+  background: #f5edda;
+  color: #84652b;
+}
+
+.status-processing {
+  background: #e8edf3;
+  color: #405b78;
+}
+
+.status-delivered {
+  background: #e4eee5;
+  color: #426b49;
+}
+
+.status-cancelled {
+  background: #f4e5e2;
+  color: #914d43;
+}
+
+.payment-unpaid {
+  background: #f5edda;
+  color: #84652b;
+}
+
+.payment-paid {
+  background: #e4eee5;
+  color: #426b49;
+}
+
   </style>
 </head>
 <body>
@@ -485,10 +534,23 @@ function renderFilteredOrders() {
   total.textContent =
     "Total: €" + Number(order.total_amount).toFixed(2);
 
-  const status = document.createElement("p");
-  status.textContent =
-    "Status: " + order.status +
-    " · Payment: " + order.payment_status;
+  
+const status = document.createElement("div");
+status.className = "order-status-row";
+
+const orderStatus = document.createElement("span");
+orderStatus.className = "status-badge status-" +
+  String(order.status).toLowerCase();
+orderStatus.textContent = String(order.status).toUpperCase();
+
+const paymentStatus = document.createElement("span");
+paymentStatus.className = "status-badge payment-" +
+  String(order.payment_status).toLowerCase();
+paymentStatus.textContent =
+  "PAYMENT: " + String(order.payment_status).toUpperCase();
+
+status.append(orderStatus, paymentStatus);
+
 
   const label = document.createElement("p");
   label.textContent = order.is_test
