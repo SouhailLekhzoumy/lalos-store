@@ -405,7 +405,26 @@ container.parentNode.insertBefore(filterBar, container);
   }
 
   
-orders.forEach(order => {
+function renderFilteredOrders() {
+  container.innerHTML = "";
+
+  const filteredOrders = orders.filter(order => {
+    if (currentFilter === "active") {
+      return !order.archived_at && !order.is_test;
+    }
+
+    if (currentFilter === "archived") {
+      return Boolean(order.archived_at);
+    }
+
+    if (currentFilter === "test") {
+      return order.is_test === true;
+    }
+
+    return true;
+  });
+
+  filteredOrders.forEach(order => {
   const card = document.createElement("article");
   card.style.cssText =
     "padding:20px 0;border-bottom:1px solid #ded9cf;overflow-wrap:anywhere;";
@@ -508,8 +527,11 @@ orders.forEach(order => {
     card.appendChild(deleteButton);
   }
 
-  container.appendChild(card);
-});
+container.appendChild(card);
+  });
+}
+
+renderFilteredOrders();
 
 
   document.querySelector("#admin-logout").addEventListener("click", async () => {
