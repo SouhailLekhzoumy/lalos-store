@@ -559,7 +559,7 @@ status.append(orderStatus, paymentStatus);
       ? "ARCHIVED"
       : "ACTIVE ORDER";
 
-  card.append(heading, details, total, status, label);
+  const address = document.createElement("p"); address.textContent =   "DELIVERY: " +   [order.shipping_address, order.shipping_postcode,    order.shipping_city, order.shipping_country]     .filter(Boolean)     .join(", ");  const phone = document.createElement("p"); phone.textContent = "PHONE: " + (order.customer_phone || "Not provided");  const date = document.createElement("p"); date.textContent = "DATE: " +   new Date(order.created_at).toLocaleString();  const copyButton = document.createElement("button"); copyButton.type = "button"; copyButton.textContent = "COPY ORDER ID";  copyButton.addEventListener("click", async () => {   try {     await navigator.clipboard.writeText(order.id);     copyButton.textContent = "COPIED";   } catch {     alert("Unable to copy the order ID.");   } });  card.append(   heading, details, total, status, label,   address, phone, date, copyButton );
 
   if (order.archived_at) {
     const restoreButton = document.createElement("button");
