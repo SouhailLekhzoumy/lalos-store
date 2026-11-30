@@ -458,9 +458,31 @@ async function loadAdminDashboard() {
     return;
   }
 
-  panel.innerHTML = `
-   <p>STORE MANAGEMENT</p>
-<h2>Your orders</h2>
+  
+panel.innerHTML = `
+  <p>STORE MANAGEMENT</p>
+
+  <section class="admin-products">
+    <h2>Product management</h2>
+    <p>Manage your LALOS catalogue</p>
+    <div id="admin-products"></div>
+  </section>
+
+  <section class="admin-order-section">
+    <h2>Your orders</h2>
+    <p>${orders.length} order(s) received</p>
+    <div id="admin-orders"></div>
+  </section>
+
+  <button id="admin-export" type="button">
+    DOWNLOAD EXCEL
+  </button>
+
+  <button id="admin-logout" type="button">
+    SIGN OUT
+  </button>
+`;
+
 <p>${orders.length} order(s) received</p>
 
 <button id="admin-export" type="button">
