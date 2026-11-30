@@ -343,9 +343,9 @@ async function loadAdminDashboard() {
   const panel = document.querySelector(".admin-panel");
 
   const { data: orders, error } = await adminClient
-    .from("orders")
-    .select("*")
-    .order("created_at", { ascending: false });
+  .from("orders")
+  .select("*")
+  .order("created_at", { ascending: false });
 
   if (error) {
     document.querySelector("#admin-message").textContent =
