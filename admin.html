@@ -371,6 +371,34 @@ document.querySelector("#admin-export").addEventListener(
 );
   const container = document.querySelector("#admin-orders");
 
+const filterBar = document.createElement("div");
+filterBar.style.cssText =
+  "display:flex;flex-wrap:wrap;gap:10px;margin:24px 0;";
+
+const filters = [
+  { label: "ALL ORDERS", value: "all" },
+  { label: "ACTIVE", value: "active" },
+  { label: "ARCHIVED", value: "archived" },
+  { label: "TEST ORDERS", value: "test" }
+];
+
+let currentFilter = "all";
+
+filters.forEach(filter => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = filter.label;
+
+  button.addEventListener("click", () => {
+    currentFilter = filter.value;
+    renderFilteredOrders();
+  });
+
+  filterBar.appendChild(button);
+});
+
+container.parentNode.insertBefore(filterBar, container);
+
   if (!orders.length) {
     container.textContent = "No orders received yet.";
     return;
