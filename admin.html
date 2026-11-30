@@ -376,29 +376,113 @@ document.querySelector("#admin-export").addEventListener(
     return;
   }
 
-  orders.forEach(order => {
-    const card = document.createElement("article");
-    card.style.cssText =
-      "padding:20px 0;border-bottom:1px solid #ded9cf;overflow-wrap:anywhere;";
+  
+orders.forEach(order => {
+  const card = document.createElement("article");
+  card.style.cssText =
+    "padding:20px 0;border-bottom:1px solid #ded9cf;overflow-wrap:anywhere;";
 
-    const heading = document.createElement("h3");
-    heading.textContent = "Order " + order.id;
+  const heading = document.createElement("h3");
+  heading.textContent = "Order " + order.id;
 
-    const details = document.createElement("p");
-    details.textContent =
-      `${order.customer_name} · ${order.customer_email} · ${order.shipping_city}`;
+  const details = document.createElement("p");
+  details.textContent =
+    `${order.customer_name} · ${order.customer_email} · ${order.shipping_city}`;
 
-    const total = document.createElement("p");
-    total.textContent =
-      "Total: €" + Number(order.total_amount).toFixed(2);
+  const total = document.createElement("p");
+  total.textContent =
+    "Total: €" + Number(order.total_amount).toFixed(2);
 
-    const status = document.createElement("p");
-    status.textContent =
-      "Status: " + order.status + " · Payment: " + order.payment_status;
+  const status = document.createElement("p");
+  status.textContent =
+    "Status: " + order.status +
+    " · Payment: " + order.payment_status;
 
-    card.append(heading, details, total, status);
-    container.appendChild(card);
-  });
+  const label = document.createElement("p");
+  label.textContent = order.is_test
+    ? "TEST ORDER"
+    : order.archived_at
+      ? "ARCHIVED"
+      : "ACTIVE ORDER";
+
+  card.append(heading, details, total, status, label);
+
+  if (order.archived_at) {
+    const restoreButton = document.createElement("button");
+    restoreButton.textContent = "RESTORE ORDER";
+    restoreButton.type = "button";
+
+    restoreButton.addEventListener("click", async () => {
+      if (!confirm("Restore this archived order?")) return;
+
+      const { error } = await adminClient.rpc("archive_order", {
+        p_order_id: order.id,
+        p_archived: false
+      });
+
+      if (error) {
+        alert("Could not restore order: " + error.message);
+        return;
+      }
+
+      await loadAdminDashboard();
+    });
+
+    card.appendChild(restoreButton);
+
+  } else if (["delivered", "cancelled"].includes(order.status)) {
+    const archiveButton = document.createElement("button");
+    archiveButton.textContent = "ARCHIVE ORDER";
+    archiveButton.type = "button";
+
+    archiveButton.addEventListener("click", async () => {
+      if (!confirm("Archive this order? It will remain saved in Supabase.")) return;
+
+      const { error } = await adminClient.rpc("archive_order", {
+        p_order_id: order.id,
+        p_archived: true
+      });
+
+      if (error) {
+        alert("Could not archive order: " + error.message);
+        return;
+      }
+
+      await loadAdminDashboard();
+    });
+
+    card.appendChild(archiveButton);
+  }
+
+  if (order.is_test) {
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "DELETE TEST ORDER";
+    deleteButton.type = "button";
+    deleteButton.style.marginLeft = "10px";
+
+    deleteButton.addEventListener("click", async () => {
+      if (!confirm(
+        "PERMANENTLY DELETE this test order and its associated items? This cannot be undone."
+      )) return;
+
+      const { error } = await adminClient.rpc("delete_test_order", {
+        p_order_id: order.id
+      });
+
+      if (error) {
+        alert("Could not delete test order: " + error.message);
+        return;
+      }
+
+      await loadAdminDashboard();
+    });
+
+    card.appendChild(deleteButton);
+  }
+
+  container.appendChild(card);
+});
+
 
   document.querySelector("#admin-logout").addEventListener("click", async () => {
     await adminClient.auth.signOut();
