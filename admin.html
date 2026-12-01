@@ -333,7 +333,7 @@ body {
       <h2>Welcome back.</h2>
       <p>Sign in with your LALOS administrator account.</p>
 
-      <form id="admin-login">
+      <form id="admin-login-form" method="POST">
         <label>
           Email address
           <input type="email" name="email" required autocomplete="username">
@@ -535,15 +535,7 @@ panel.innerHTML = `
   </button>
 `;
 await loadAdminProducts();
-<p>${orders.length} order(s) received</p>
-
-<button id="admin-export" type="button">
-  DOWNLOAD EXCEL
-</button>
-
-<div id="admin-orders"></div>
-<button id="admin-logout" type="button">SIGN OUT</button>
-  `;
+  
 document.querySelector("#admin-export").addEventListener(
   "click",
   exportOrdersToExcel
