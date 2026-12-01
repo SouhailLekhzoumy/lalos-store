@@ -384,3 +384,131 @@
   font-size: 11px;
   line-height: 1.7;
 }
+
+/* =================================
+   LALOS — EDITORIAL HERO UPGRADE
+================================= */
+
+.hero {
+  min-height: 700px;
+  padding-top: 85px;
+  padding-bottom: 85px;
+  gap: 8%;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 2;
+}
+
+.hero .eyebrow {
+  letter-spacing: .25em;
+  margin-bottom: 27px;
+}
+
+.hero h1 {
+  font-size: clamp(58px, 6.5vw, 94px);
+  line-height: .96;
+  letter-spacing: -.085em;
+}
+
+.hero-text {
+  max-width: 370px;
+  font-size: 13px;
+  line-height: 2;
+  margin-top: 30px;
+}
+
+.hero-actions {
+  gap: 28px;
+}
+
+.button-dark {
+  transition: background .3s ease, transform .3s ease;
+}
+
+.button-dark:hover {
+  background: #827665;
+  transform: translateY(-3px);
+}
+
+.hero-visual {
+  height: 550px;
+  background: #d5c9b7;
+  box-shadow: 0 25px 65px rgba(40, 32, 22, .10);
+}
+
+.hero-image {
+  transition: transform 1.2s cubic-bezier(.2,.7,.2,1);
+}
+
+.hero-visual:hover .hero-image {
+  transform: scale(1.035);
+}
+
+.hero-stamp {
+  width: 116px;
+  height: 116px;
+  top: 30px;
+  right: 30px;
+  box-shadow: 0 8px 30px rgba(0,0,0,.08);
+  border: 1px solid rgba(30,25,20,.08);
+}
+
+.hero-stamp strong {
+  font-size: 20px;
+}
+
+.hero-caption {
+  font-size: 11px;
+  letter-spacing: .24em;
+  line-height: 1.8;
+}
+
+.hero-note {
+  margin-top: 85px;
+}
+
+@media(max-width: 900px) {
+  .hero {
+    min-height: auto;
+  }
+
+  .hero-visual {
+    height: 460px;
+  }
+}
+
+@media(max-width: 640px) {
+  .hero {
+    padding-top: 45px;
+    padding-bottom: 45px;
+    gap: 32px;
+  }
+
+  .hero h1 {
+    font-size: clamp(54px, 13vw, 68px);
+  }
+
+  .hero-visual {
+    height: 390px;
+  }
+
+  .hero-stamp {
+    width: 94px;
+    height: 94px;
+    top: 18px;
+    right: 18px;
+  }
+
+  .hero-note {
+    margin-top: 40px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  .hero-image,
+  .button-dark {
+    transition: none;
+  }
+}
