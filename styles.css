@@ -1416,3 +1416,104 @@
   }
 
 }
+/* LALOS — EDITORIAL BRAND STORY */
+
+.story-section {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10%;
+  padding: 125px 9%;
+  background: #f0ede7;
+  color: #24221e;
+  overflow: hidden;
+}
+
+.story-heading {
+  position: relative;
+  align-self: start;
+  padding-top: 12px;
+}
+
+.story-heading .eyebrow {
+  max-width: 280px;
+  margin-bottom: 32px;
+  color: #887e70;
+  font-size: 9px;
+  line-height: 1.8;
+  letter-spacing: .2em;
+}
+
+.story-heading h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(43px, 5.2vw, 72px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -.055em;
+}
+
+.story-heading h2 em {
+  color: #8c806e;
+  font-weight: 400;
+}
+
+.story-copy {
+  max-width: 520px;
+  padding-top: 10px;
+}
+
+.story-copy p {
+  margin: 0 0 23px;
+  color: #716b62;
+  font-size: 12px;
+  line-height: 2.05;
+}
+
+.story-copy .story-lead {
+  margin-bottom: 27px;
+  color: #302d28;
+  font-family: var(--serif);
+  font-size: 23px;
+  line-height: 1.55;
+}
+
+.story-copy .story-signoff {
+  margin-top: 37px;
+  padding-top: 25px;
+  border-top: 1px solid #d8d1c6;
+  color: #887e70;
+  font-size: 11px;
+  line-height: 2;
+}
+
+.story-signoff strong {
+  color: #24221e;
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 400;
+}
+
+@media (max-width: 700px) {
+  .story-section {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 75px 7%;
+  }
+
+  .story-heading h2 {
+    font-size: clamp(43px, 11vw, 58px);
+  }
+
+  .story-copy .story-lead {
+    font-size: 21px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-section,
+  .story-copy,
+  .story-heading {
+    transition: none;
+  }
+}
