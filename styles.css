@@ -1751,3 +1751,116 @@
     transition: none;
   }
 }
+/* LALOS — EDITORIAL NEWSLETTER */
+
+.newsletter {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 10%;
+  padding: 105px 9%;
+  background: #e9e5dd;
+  color: #24221e;
+}
+
+.newsletter .eyebrow {
+  margin-bottom: 25px;
+  color: #887e70;
+  font-size: 9px;
+  letter-spacing: .2em;
+}
+
+.newsletter h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(48px, 6vw, 76px);
+  font-weight: 400;
+  line-height: .98;
+  letter-spacing: -.055em;
+}
+
+.newsletter h2 em {
+  color: #887e70;
+  font-weight: 400;
+}
+
+.newsletter-form {
+  max-width: 470px;
+  width: 100%;
+  justify-self: end;
+}
+
+.newsletter-form label {
+  display: block;
+  margin-bottom: 20px;
+  color: #716b62;
+  font-size: 11px;
+  line-height: 1.8;
+}
+
+.email-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #827969;
+}
+
+.email-row input {
+  flex: 1;
+  min-width: 0;
+  height: 55px;
+  padding: 0 5px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #24221e;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.email-row input::placeholder {
+  color: #928a7e;
+}
+
+.email-row button {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  background: transparent;
+  color: #24221e;
+  font-size: 25px;
+  cursor: pointer;
+  transition: transform .25s ease;
+}
+
+.email-row button:hover {
+  transform: translateX(5px);
+}
+
+.form-message {
+  margin-top: 17px;
+  color: #8b8377;
+  font-size: 9px;
+  line-height: 1.8;
+}
+
+@media (max-width: 700px) {
+  .newsletter {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 75px 7%;
+  }
+
+  .newsletter h2 {
+    font-size: 58px;
+  }
+
+  .newsletter-form {
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .email-row button {
+    transition: none;
+  }
+}
