@@ -1301,3 +1301,118 @@
     padding-right: 21px;
   }
 }
+
+/* LALOS — MOBILE EXPERIENCE REFINEMENT */
+
+@media (max-width: 640px) {
+
+  body {
+    overflow-x: hidden;
+  }
+
+  .hero {
+    min-height: auto;
+    padding: 55px 6% 45px;
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .hero-copy {
+    max-width: 100%;
+  }
+
+  .hero h1 {
+    font-size: clamp(52px, 13vw, 72px);
+    line-height: .98;
+  }
+
+  .hero-visual {
+    height: 390px;
+    width: 100%;
+  }
+
+  .hero-stamp {
+    width: 88px;
+    height: 88px;
+  }
+
+  .section {
+    padding-left: 6%;
+    padding-right: 6%;
+  }
+
+  .section-heading {
+    gap: 18px;
+  }
+
+  .section-heading h2 {
+    font-size: clamp(43px, 11vw, 58px);
+  }
+
+  .category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  .category-card {
+    min-height: 260px;
+    padding: 17px;
+  }
+
+  .category-title {
+    font-size: 29px;
+  }
+
+  .product-heading {
+    margin-bottom: 28px;
+  }
+
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 12px;
+  }
+
+  .product-photo {
+    aspect-ratio: 3 / 4;
+  }
+
+  .newsletter {
+    padding: 55px 6%;
+    gap: 30px;
+  }
+
+  .footer-top {
+    gap: 25px;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+}
+
+@media (max-width: 380px) {
+
+  .hero h1 {
+    font-size: 49px;
+  }
+
+  .hero-visual {
+    height: 320px;
+  }
+
+  .category-card {
+    min-height: 220px;
+  }
+
+  .category-title {
+    font-size: 25px;
+  }
+
+  .product-grid {
+    gap: 22px 9px;
+  }
+
+}
