@@ -360,19 +360,33 @@ body {
       window.LALOS_SUPABASE_CONFIG.publishableKey
     );
 
-adminClient.auth.onAuthStateChange(async (event, session) => {
+adminClient.auth.onAuthStateChange((event, session) => {
   if (event === "PASSWORD_RECOVERY") {
-    const newPassword = prompt("Enter your new administrator password:");
+    setTimeout(async () => {
+      const newPassword = prompt(
+        "Enter your new administrator password (at least 8 characters):"
+      );
 
-    if (!newPassword || newPassword.length < 8) {
-      alert("Password must contain at least 8 characters.");
-      return;
-    }
+      if (!newPassword || newPassword.length < 8) {
+        alert("Password must contain at least 8 characters.");
+        return;
+      }
 
-    const { error } = await adminClient.auth.updateUser({
-      password: newPassword
-    });
+      const { error } = await adminClient.auth.updateUser({
+        password: newPassword
+      });
 
+      if (error) {
+        alert("Password update failed: " + error.message);
+        return;
+      }
+
+      alert("Password updated successfully. Please sign in again.");
+      await adminClient.auth.signOut();
+      window.location.href = "/admin.html";
+    }, 0);
+  }
+});
     if (error) {
       alert("Password update failed: " + error.message);
       return;
