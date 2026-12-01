@@ -512,3 +512,108 @@
     transition: none;
   }
 }
+
+/* LALOS — PREMIUM COLLECTION CARDS */
+
+.category-grid {
+  gap: 16px;
+  margin-top: 42px;
+}
+
+.category-card {
+  min-height: 390px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 27px;
+  color: #fff;
+  background-color: #b7aa98;
+  transition: transform .45s ease;
+}
+
+.category-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: inherit;
+  transition: transform .8s cubic-bezier(.2,.7,.2,1);
+}
+
+.category-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    transparent 25%,
+    rgba(0,0,0,.08) 48%,
+    rgba(0,0,0,.62) 100%
+  );
+}
+
+.category-card:hover::before {
+  transform: scale(1.06);
+}
+
+.category-number {
+  font-size: 9px;
+  letter-spacing: .2em;
+  font-weight: 600;
+  margin-bottom: 12px;
+  opacity: .85;
+}
+
+.category-title {
+  font-family: var(--serif);
+  font-size: clamp(30px, 3vw, 43px);
+  font-weight: 400;
+  letter-spacing: -.04em;
+}
+
+.category-arrow {
+  position: absolute;
+  right: 25px;
+  bottom: 30px;
+  font-size: 21px;
+  transition: transform .3s ease;
+}
+
+.category-card:hover .category-arrow {
+  transform: translate(4px, -4px);
+}
+
+.category-fashion {
+  background-image: url("https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85");
+  background-size: cover;
+  background-position: center;
+}
+
+.category-tech {
+  background-image: url("https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=900&q=85");
+  background-size: cover;
+  background-position: center;
+}
+
+.category-accessories {
+  background-image: url("https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=85");
+  background-size: cover;
+  background-position: center;
+}
+
+.category-fragrance {
+  background-image: url("https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85");
+  background-size: cover;
+  background-position: center;
+}
+
+@media (max-width: 640px) {
+  .category-card {
+    min-height: 300px;
+    padding: 22px;
+  }
+}
