@@ -360,6 +360,30 @@ body {
       window.LALOS_SUPABASE_CONFIG.publishableKey
     );
 
+adminClient.auth.onAuthStateChange(async (event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    const newPassword = prompt("Enter your new administrator password:");
+
+    if (!newPassword || newPassword.length < 8) {
+      alert("Password must contain at least 8 characters.");
+      return;
+    }
+
+    const { error } = await adminClient.auth.updateUser({
+      password: newPassword
+    });
+
+    if (error) {
+      alert("Password update failed: " + error.message);
+      return;
+    }
+
+    alert("Administrator password updated successfully. Please sign in again.");
+    await adminClient.auth.signOut();
+    window.location.href = "/admin.html";
+  }
+});
+
 async function exportOrdersToExcel() {
   const button = document.querySelector("#admin-export");
 
