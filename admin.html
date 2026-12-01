@@ -345,6 +345,9 @@ body {
         </label>
 
         <button type="submit">SIGN IN</button>
+      <button type="button" id="admin-forgot-password">
+  FORGOT PASSWORD?
+</button>
       </form>
 
       <p id="admin-message" role="status"></p>
@@ -359,7 +362,25 @@ body {
       window.LALOS_SUPABASE_CONFIG.url,
       window.LALOS_SUPABASE_CONFIG.publishableKey
     );
+document.querySelector("#admin-forgot-password").addEventListener("click", async () => {
+  const email = document.querySelector('#admin-login-form input[name="email"]').value.trim();
 
+  if (!email) {
+    alert("Please enter your administrator email address first.");
+    return;
+  }
+
+  const { error } = await adminClient.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://lalos-store.pages.dev/admin.html"
+  });
+
+  if (error) {
+    alert("Recovery request failed: " + error.message);
+    return;
+  }
+
+  alert("Password recovery email sent. Check your inbox.");
+});
 adminClient.auth.onAuthStateChange((event, session) => {
   if (event === "PASSWORD_RECOVERY") {
     setTimeout(async () => {
