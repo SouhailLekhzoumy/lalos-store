@@ -1864,3 +1864,154 @@
     transition: none;
   }
 }
+
+/* =================================
+   LALOS ADMIN — PRODUCT FORM
+================================= */
+
+.admin-products {
+  margin: 40px 0;
+}
+
+.admin-product-form {
+  max-width: 100%;
+  margin: 28px 0 42px;
+  padding: 36px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  background: #fff;
+  border: 1px solid #e9e4da;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(35, 30, 20, 0.045);
+}
+
+.admin-product-form h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eee9e0;
+  font-size: 15px;
+  letter-spacing: 0.13em;
+  font-weight: 600;
+}
+
+.admin-product-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #777166;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.admin-product-form input:not([type="checkbox"]),
+.admin-product-form select,
+.admin-product-form textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 15px;
+  border: 1px solid #e5dfd4;
+  border-radius: 6px;
+  background: #fcfbf8;
+  color: #24221e;
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+
+.admin-product-form textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.admin-product-form input:focus,
+.admin-product-form select:focus,
+.admin-product-form textarea:focus {
+  border-color: #928675;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(146, 134, 117, .12);
+}
+
+.admin-product-form label:nth-of-type(3),
+.admin-product-form label:nth-of-type(5),
+.admin-product-form label:nth-of-type(6) {
+  grid-column: 1 / -1;
+}
+
+.admin-product-form input[type="file"] {
+  padding: 10px;
+  background: #f7f5f0;
+  cursor: pointer;
+}
+
+.admin-product-form label:has(input[type="checkbox"]) {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  background: #f7f5f0;
+  border-radius: 6px;
+  letter-spacing: .08em;
+}
+
+.admin-product-form input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #24221e;
+  cursor: pointer;
+}
+
+.admin-product-form button {
+  grid-column: 1 / -1;
+  min-height: 50px;
+  padding: 14px 24px;
+  border: 1px solid #24221e;
+  border-radius: 5px;
+  background: #24221e;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  cursor: pointer;
+  transition: background .2s, color .2s, transform .2s;
+}
+
+.admin-product-form button:hover {
+  background: #fff;
+  color: #24221e;
+  transform: translateY(-1px);
+}
+
+.admin-product-form button:disabled {
+  opacity: .6;
+  cursor: wait;
+  transform: none;
+}
+
+#product-form-message {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #777166;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .admin-product-form {
+    grid-template-columns: 1fr;
+    padding: 22px;
+    gap: 19px;
+  }
+
+  .admin-product-form label:nth-of-type(3),
+  .admin-product-form label:nth-of-type(5),
+  .admin-product-form label:nth-of-type(6) {
+    grid-column: auto;
+  }
+}
