@@ -639,7 +639,7 @@ productForm.addEventListener("submit", async (event) => {
   const description = productForm.elements.description.value.trim();
   const price = Number(productForm.elements.price.value);
   const active = productForm.elements.active.checked;
-
+const imageFile = productForm.elements.image.files[0];
   if (!name || !category || !Number.isFinite(price) || price <= 0) {
     message.textContent = "Please enter valid product details.";
     return;
