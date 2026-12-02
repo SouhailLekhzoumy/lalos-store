@@ -548,6 +548,75 @@ if (product.image_url) {
       : "STATUS: INACTIVE";
 
     card.append(name, category, price, availability);
+
+const editButton = document.createElement("button");
+editButton.type = "button";
+editButton.textContent = "EDIT PRODUCT";
+
+editButton.addEventListener("click", async () => {
+  const newName = prompt("Product name:", product.name);
+  if (newName === null) return;
+
+  const newPrice = prompt("Product price (€):", product.price);
+  if (newPrice === null) return;
+
+  const newDescription = prompt(
+    "Product description:",
+    product.description || ""
+  );
+  if (newDescription === null) return;
+
+  if (!newName.trim() || !Number.isFinite(Number(newPrice)) ||
+      Number(newPrice) <= 0) {
+    alert("Please enter a valid name and price.");
+    return;
+  }
+
+  const { error } = await adminClient
+    .from("products")
+    .update({
+      name: newName.trim(),
+      price: Number(newPrice),
+      description: newDescription.trim()
+    })
+    .eq("id", product.id);
+
+  if (error) {
+    alert("Could not update product: " + error.message);
+    return;
+  }
+
+  await loadAdminProducts();
+});
+
+const toggleButton = document.createElement("button");
+toggleButton.type = "button";
+toggleButton.textContent = product.active
+  ? "DEACTIVATE"
+  : "ACTIVATE";
+
+toggleButton.addEventListener("click", async () => {
+  const newActive = !product.active;
+
+  if (!confirm(
+    (newActive ? "Activate" : "Deactivate") +
+    " this product?"
+  )) return;
+
+  const { error } = await adminClient
+    .from("products")
+    .update({ active: newActive })
+    .eq("id", product.id);
+
+  if (error) {
+    alert("Could not change product status: " + error.message);
+    return;
+  }
+
+  await loadAdminProducts();
+});
+
+card.append(editButton, toggleButton);
     container.appendChild(card);
   });
 }
