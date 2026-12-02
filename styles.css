@@ -2015,3 +2015,123 @@
     grid-column: auto;
   }
 }
+
+/* =================================
+   LALOS ADMIN — DASHBOARD DESIGN
+================================= */
+
+.admin-panel {
+  width: min(1180px, 94%);
+  margin: 45px auto;
+  padding: 42px;
+  background: #fbfaf7;
+  color: #24221e;
+  border: 1px solid #eee9e0;
+  border-radius: 12px;
+}
+
+.admin-panel > p:first-child {
+  margin-bottom: 32px;
+  color: #918777;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .22em;
+}
+
+.admin-products h2,
+.admin-order-section h2 {
+  margin: 0 0 10px;
+  font-family: var(--display, Georgia, serif);
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 400;
+  letter-spacing: -.035em;
+}
+
+.admin-products > p,
+.admin-order-section > p {
+  color: #888176;
+  font-size: 13px;
+}
+
+.admin-order-section {
+  margin-top: 55px;
+  padding-top: 35px;
+  border-top: 1px solid #e8e2d8;
+}
+
+#admin-products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 18px;
+  margin-top: 25px;
+}
+
+#admin-products .order-card {
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #eae5dc;
+  border-radius: 9px;
+  transition: transform .2s, box-shadow .2s;
+}
+
+#admin-products .order-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(35, 30, 20, .06);
+}
+
+#admin-products .order-card h3 {
+  margin: 8px 0 14px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+#admin-products .order-card p {
+  color: #777166;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+#admin-products .order-card img {
+  width: 100% !important;
+  height: 190px !important;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.admin-panel button:not(.admin-product-form button) {
+  min-height: 39px;
+  margin: 6px 6px 6px 0;
+  padding: 10px 15px;
+  border: 1px solid #dcd5c9;
+  border-radius: 4px;
+  background: #fff;
+  color: #302d27;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .09em;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.admin-panel button:not(.admin-product-form button):hover {
+  border-color: #24221e;
+  background: #24221e;
+  color: #fff;
+}
+
+#admin-export,
+#admin-logout {
+  margin-top: 35px;
+}
+
+@media (max-width: 700px) {
+  .admin-panel {
+    width: 96%;
+    margin: 15px auto;
+    padding: 20px;
+  }
+
+  #admin-products {
+    grid-template-columns: 1fr;
+  }
+}
