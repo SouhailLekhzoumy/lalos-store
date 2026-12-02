@@ -565,7 +565,50 @@ panel.innerHTML = `
   <section class="admin-products">
     <h2>Product management</h2>
     <p>Manage your LALOS catalogue</p>
-    <div id="admin-products"></div>
+    <form id="admin-add-product" class="admin-product-form">
+  <h3>ADD A NEW PRODUCT</h3>
+
+  <label>
+    Product name
+    <input type="text" name="name" required>
+  </label>
+
+  <label>
+    Category
+    <select name="category" required>
+      <option value="">Choose category</option>
+      <option value="Fashion">Fashion</option>
+      <option value="Gadgets">Gadgets</option>
+      <option value="Accessories">Accessories</option>
+      <option value="Fragrance">Fragrance</option>
+    </select>
+  </label>
+
+  <label>
+    Description
+    <textarea name="description" rows="3"></textarea>
+  </label>
+
+  <label>
+    Price (€)
+    <input type="number" name="price" min="0.01" step="0.01" required>
+  </label>
+
+  <label>
+    Product image
+    <input type="file" name="image" accept="image/*">
+  </label>
+
+  <label>
+    <input type="checkbox" name="active" checked>
+    Publish product immediately
+  </label>
+
+  <button type="submit">ADD PRODUCT</button>
+  <p id="product-form-message"></p>
+</form>
+
+<div id="admin-products"></div>
   </section>
 
   <section class="admin-order-section">
