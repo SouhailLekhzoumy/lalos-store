@@ -523,7 +523,15 @@ async function loadAdminProducts() {
   products.forEach(product => {
     const card = document.createElement("article");
     card.className = "order-card";
-
+if (product.image_url) {
+  const image = document.createElement("img");
+  image.src = product.image_url;
+  image.alt = product.name;
+  image.loading = "lazy";
+  image.style.cssText =
+    "width:120px;height:120px;object-fit:cover;border-radius:8px;margin-bottom:12px;";
+  card.appendChild(image);
+}
     const name = document.createElement("h3");
     name.textContent = product.name;
 
