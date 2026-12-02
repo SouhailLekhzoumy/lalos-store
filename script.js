@@ -27,6 +27,18 @@ const euro = value => new Intl.NumberFormat("en-IE", {
   style:"currency", currency:"EUR", maximumFractionDigits:0
 }).format(value);
 
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+}[char]));
+
+function sizeOptions(product) {
+  return Array.isArray(product.sizes) ? product.sizes : [];
+}
+
 function renderProducts() {
   const query = (searchInput?.value || "").trim().toLowerCase();
   let visible = products.filter(p =>
@@ -40,14 +52,14 @@ function renderProducts() {
 
   grid.innerHTML = visible.length ? visible.map(p => `
     <article class="product-card">
-      <button class="product-open" type="button" data-product-id="${p.id}" aria-label="View ${p.name}">
-        <div class="product-photo"><img src="${p.image}" alt="${p.name}" loading="lazy"><span class="product-tag">${p.tag}</span><span class="quick-view">QUICK VIEW ↗</span></div>
+      <button class="product-open" type="button" data-product-id="${escapeHtml(p.id)}" aria-label="View ${escapeHtml(p.name)}">
+        <div class="product-photo"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" loading="lazy"><span class="product-tag">${escapeHtml(p.tag)}</span><span class="quick-view">QUICK VIEW ↗</span></div>
       </button>
       <div class="product-info">
-        <div><p class="product-category">${p.category}</p><h3>${p.name}</h3><p>${p.detail}</p></div>
+        <div><p class="product-category">${escapeHtml(p.category)}</p><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.detail)}</p></div>
         <span class="product-price">${euro(p.price)}</span>
       </div>
-      <button class="add-to-bag" type="button" data-add-id="${p.id}">ADD TO BAG +</button>
+      <button class="add-to-bag" type="button" data-add-id="${escapeHtml(p.id)}">${sizeOptions(p).length ? "CHOOSE SIZE" : "ADD TO BAG +"}</button>
     </article>`).join("") : '<p class="empty-state">No matches just yet. Try another search or category.</p>';
 }
 
@@ -72,70 +84,177 @@ searchInput?.addEventListener("input", renderProducts);
 sortSelect?.addEventListener("change", renderProducts);
 
 const CART_KEY = "lalos-demo-cart-v1";
-let cart = loadCart();
-function loadCart(){ try { return JSON.parse(localStorage.getItem(CART_KEY) || "{}"); } catch { return {}; } }
-function saveCart(){ try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {} }
-function addToCart(product){ cart[product.id]=(cart[product.id]||0)+1; saveCart(); renderCart(); openCart(); }
-function changeQty(id,delta){ cart[id]=(cart[id]||0)+delta; if(cart[id]<=0) delete cart[id]; saveCart(); renderCart(); }
-function cartEntries(){ return Object.entries(cart).map(([id,qty])=>({product:products.find(p=>p.id===id),qty})).filter(x=>x.product); }
-function renderCart(){
-  const entries=cartEntries(), count=entries.reduce((n,x)=>n+x.qty,0), subtotal=entries.reduce((n,x)=>n+x.product.price*x.qty,0);
-  document.querySelector("#cart-count").textContent=count;
-  document.querySelector("#drawer-count").textContent=`(${count})`;
-  document.querySelector("#cart-subtotal").textContent=euro(subtotal);
-  document.querySelector("#cart-items").innerHTML=entries.length?entries.map(({product:p,qty})=>`<div class="cart-line"><img src="${p.image}" alt=""><div class="cart-line-info"><strong>${p.name}</strong><span>${euro(p.price)}</span><div class="qty-control"><button type="button" data-qty="-1" data-id="${p.id}" aria-label="Decrease quantity">−</button><span>${qty}</span><button type="button" data-qty="1" data-id="${p.id}" aria-label="Increase quantity">+</button><button type="button" class="remove-item" data-remove="${p.id}">Remove</button></div></div></div>`).join(""):'<p class="cart-empty">Your bag is waiting for something considered.</p>';
+const cart = loadCart();
+
+function cartLineKey(productId, size) {
+  return JSON.stringify([productId, size]);
+}
+
+function loadCart() {
+  const lines = new Map();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
+    const records = Array.isArray(saved)
+      ? saved
+      : Object.entries(saved ?? {}).map(([productId, qty]) => ({ productId, qty, size: null }));
+
+    for (const record of records) {
+      if (!record || typeof record.productId !== "string" ||
+          !Number.isSafeInteger(record.qty) || record.qty <= 0) continue;
+
+      const size = typeof record.size === "string" && record.size !== "" ? record.size : null;
+      const { productId, qty } = record;
+      lines.set(cartLineKey(productId, size), { productId, qty, size });
+    }
+  } catch {
+    return new Map();
+  }
+
+  return lines;
+}
+
+function saveCart() {
+  try {
+    localStorage.setItem(CART_KEY, JSON.stringify([...cart.values()]));
+  } catch {}
+}
+
+function addToCart(product, size = null) {
+  const key = cartLineKey(product.id, size);
+  const line = cart.get(key);
+
+  if (line) {
+    line.qty += 1;
+  } else {
+    cart.set(key, { productId: product.id, qty: 1, size });
+  }
+
+  saveCart();
+  renderCart();
+  openCart();
+}
+
+function changeQty(key, delta) {
+  const line = cart.get(key);
+  if (!line) return;
+
+  line.qty += delta;
+  if (line.qty <= 0) cart.delete(key);
+  saveCart();
+  renderCart();
+}
+
+function cartEntries() {
+  return [...cart].flatMap(([key, line]) => {
+    const product = products.find(item => item.id === line.productId);
+    return product ? [{ key, line, product, qty: line.qty, size: line.size }] : [];
+  });
+}
+
+function cartSubtotal(entries) {
+  return entries.reduce((sum, { product, qty }) => sum + product.price * qty, 0);
+}
+
+function cartSizeNeedsUpdate(product, size) {
+  const sizes = sizeOptions(product);
+  return sizes.length ? !sizes.includes(size) : size !== null;
+}
+
+function cartSizeText(product, size) {
+  if (cartSizeNeedsUpdate(product, size)) {
+    return size === null ? "Size needed" : `Size: ${size} (unavailable)`;
+  }
+  return size === null ? "" : `Size: ${size}`;
+}
+
+function renderCart() {
+  const entries = cartEntries();
+  const count = entries.reduce((sum, { qty }) => sum + qty, 0);
+  document.querySelector("#cart-count").textContent = count;
+  document.querySelector("#drawer-count").textContent = `(${count})`;
+  document.querySelector("#cart-subtotal").textContent = euro(cartSubtotal(entries));
+  document.querySelector("#cart-items").innerHTML = entries.length
+    ? entries.map(({ key, product, qty, size }) => {
+        const safeKey = escapeHtml(key);
+        const sizeText = cartSizeText(product, size);
+
+        return `
+          <div class="cart-line">
+            <img src="${escapeHtml(product.image)}" alt="">
+            <div class="cart-line-info">
+              <strong>${escapeHtml(product.name)}</strong>
+              ${sizeText ? `<span>${escapeHtml(sizeText)}</span>` : ""}
+              <span>${euro(product.price)}</span>
+              <div class="qty-control">
+                <button type="button" data-qty="-1" data-id="${safeKey}" aria-label="Decrease quantity">−</button>
+                <span>${qty}</span>
+                <button type="button" data-qty="1" data-id="${safeKey}" aria-label="Increase quantity">+</button>
+                <button type="button" class="remove-item" data-remove="${safeKey}">Remove</button>
+              </div>
+            </div>
+          </div>`;
+      }).join("")
+    : '<p class="cart-empty">Your bag is waiting for something considered.</p>';
+
+  const summary = document.querySelector("#checkout-message .lalos-order-summary");
+  if (summary) summary.innerHTML = checkoutSummary(entries);
 }
 function openCart(){ document.querySelector("#cart-overlay").hidden=false; document.querySelector("#cart-drawer").classList.add("is-open"); document.querySelector("#cart-drawer").setAttribute("aria-hidden","false"); document.body.classList.add("cart-open"); }
 function closeCart(){ document.querySelector("#cart-overlay").hidden=true; document.querySelector("#cart-drawer").classList.remove("is-open"); document.querySelector("#cart-drawer").setAttribute("aria-hidden","true"); document.body.classList.remove("cart-open"); }
 document.querySelector("#cart-trigger").addEventListener("click",openCart);
 document.querySelector("#cart-close").addEventListener("click",closeCart);
 document.querySelector("#cart-overlay").addEventListener("click",closeCart);
-document.querySelector("#cart-items").addEventListener("click",e=>{ const q=e.target.closest("[data-qty]"); const rm=e.target.closest("[data-remove]"); if(q) changeQty(q.dataset.id,Number(q.dataset.qty)); if(rm){delete cart[rm.dataset.remove];saveCart();renderCart();} });
+document.querySelector("#cart-items").addEventListener("click", event => {
+  const quantityButton = event.target.closest("[data-qty]");
+  const removeButton = event.target.closest("[data-remove]");
+
+  if (quantityButton) {
+    changeQty(quantityButton.dataset.id, Number(quantityButton.dataset.qty));
+  } else if (removeButton) {
+    cart.delete(removeButton.dataset.remove);
+    saveCart();
+    renderCart();
+  }
+});
 
 const checkoutButton = document.querySelector("#checkout-preview");
 const checkoutMessage = document.querySelector("#checkout-message");
+let checkoutPending = false;
 
-checkoutButton.addEventListener("click", () => {
-  checkoutMessage.innerHTML = `
-  
-<div class="lalos-order-summary">
+function checkoutSummary(entries) {
+  return `
   <div class="lalos-summary-heading">
     <span class="eyebrow">YOUR SELECTION</span>
     <h3>Order summary</h3>
   </div>
 
-  ${Object.entries(cart).map(([id, quantity]) => {
-    const product = products.find(item => String(item.id) === String(id));
-    if (!product) return "";
-
-    const safeName = String(product.name).replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[char]));
+  ${entries.map(({ product, qty, size }) => {
+    const sizeText = cartSizeText(product, size);
 
     return `
       <div class="lalos-summary-item">
         <div class="lalos-summary-product">
-          <span>${safeName}</span>
-          <small>Quantity: ${quantity}</small>
+          <span>${escapeHtml(product.name)}</span>
+          <small>Quantity: ${qty}</small>
+          ${sizeText ? `<small>${escapeHtml(sizeText)}</small>` : ""}
         </div>
-        <strong>${euro(Number(product.price) * quantity)}</strong>
-      </div>
-    `;
+        <strong>${euro(product.price * qty)}</strong>
+      </div>`;
   }).join("")}
 
   <div class="lalos-summary-total">
     <span>Subtotal</span>
-    <strong>${euro(Object.entries(cart).reduce((sum, [id, quantity]) => {
-      const product = products.find(item => String(item.id) === String(id));
-      return sum + (product ? Number(product.price) * quantity : 0);
-    }, 0))}</strong>
-  </div>
-</div>
-   
+    <strong>${euro(cartSubtotal(entries))}</strong>
+  </div>`;
+}
+
+checkoutButton.addEventListener("click", () => {
+  if (checkoutPending) return;
+
+  checkoutMessage.innerHTML = `
+<div class="lalos-order-summary">${checkoutSummary(cartEntries())}</div>
+
 <form id="lalos-checkout-form" class="lalos-checkout-form">
 
   <div class="lalos-form-section">
@@ -185,7 +304,7 @@ checkoutButton.addEventListener("click", () => {
 
       <label>
         Postcode
-        <input name="shipping_postcode" type="text" required maxlength="20" placeholder="Postcode">
+        <input name="shipping_postcode" type="text" required maxlength="20" placeholder="28001">
       </label>
     </div>
 
@@ -212,16 +331,27 @@ checkoutButton.addEventListener("click", () => {
     const submitButton = form.querySelector('button[type="submit"]');
     const status = document.querySelector("#lalos-order-status");
 
-    if (!Object.keys(cart).length) {
+    if (checkoutPending) return;
+
+    const entries = cartEntries();
+    if (!entries.length) {
       status.textContent = "Your shopping bag is empty.";
       return;
     }
 
-    const orderItems = Object.entries(cart).map(([id, quantity]) => ({
-      product_id: id,
-      quantity
+    const invalidSize = entries.find(({ product, size }) => cartSizeNeedsUpdate(product, size));
+    if (invalidSize) {
+      status.textContent = `Remove ${invalidSize.product.name} from your bag and add it again to update its size.`;
+      return;
+    }
+
+    const orderItems = entries.map(({ product, qty, size }) => ({
+      product_id: product.id,
+      quantity: qty,
+      ...(size === null ? {} : { selected_size: size })
     }));
 
+    checkoutPending = true;
     submitButton.disabled = true;
     submitButton.textContent = "SUBMITTING...";
 
@@ -242,12 +372,15 @@ checkoutButton.addEventListener("click", () => {
         throw new Error(data?.error || "Order could not be submitted.");
       }
 
-      cart = {};
+      for (const { key, line, qty } of entries) {
+        if (cart.get(key) !== line) continue;
+        line.qty -= qty;
+        if (line.qty <= 0) cart.delete(key);
+      }
       saveCart();
       renderCart();
 
-      
-checkoutMessage.innerHTML = `
+      checkoutMessage.innerHTML = `
   <div class="lalos-order-confirmation">
     <div class="lalos-confirmation-icon">✓</div>
 
@@ -263,7 +396,7 @@ checkoutMessage.innerHTML = `
     <div class="lalos-confirmation-details">
       <div>
         <span>Order reference</span>
-        <strong>${String(data.order_id)}</strong>
+        <strong>${escapeHtml(data.order_id)}</strong>
       </div>
       <div>
         <span>Order total</span>
@@ -282,25 +415,32 @@ checkoutMessage.innerHTML = `
   </div>
 `;
 
-checkoutButton.hidden = true;
-
-
+      checkoutButton.hidden = true;
     } catch (error) {
       console.error("LALOS checkout error:", error);
       status.textContent =
         error.message || "Something went wrong. Please try again.";
       submitButton.disabled = false;
       submitButton.textContent = "PLACE ORDER";
+    } finally {
+      checkoutPending = false;
     }
   });
 });
 
 grid.addEventListener("click", event => {
-  const add=event.target.closest("[data-add-id]"); const open=event.target.closest("[data-product-id]");
-  if(add){const p=products.find(x=>x.id===add.dataset.addId);if(p)addToCart(p);return;}
-  const product=products.find(p=>p.id===open?.dataset.productId); if(product) showProductDetails(product);
+  const addButton = event.target.closest("[data-add-id]");
+  const detailsButton = event.target.closest("[data-product-id]");
+  const productId = addButton?.dataset.addId ?? detailsButton?.dataset.productId;
+  const product = products.find(item => item.id === productId);
+  if (!product) return;
+
+  if (addButton && !sizeOptions(product).length) {
+    addToCart(product);
+  } else {
+    showProductDetails(product);
+  }
 });
-document.addEventListener("click",e=>{const add=e.target.closest("[data-modal-add]");if(add){const p=products.find(x=>x.id===add.dataset.modalAdd);if(p){document.querySelector("#product-dialog")?.close();addToCart(p);}}});
 renderCart();
 
 function showProductDetails(product) {
@@ -317,17 +457,48 @@ function showProductDetails(product) {
   dialog.innerHTML = `
     <button class="dialog-close" type="button" aria-label="Close">×</button>
     <div class="dialog-layout">
-      <img src="${product.image}" alt="${product.name}">
+      <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}">
       <div class="dialog-copy">
-        <p class="eyebrow">${product.category.toUpperCase()} / LALOS EDIT</p>
-        <h2>${product.name}</h2>
-        <p class="dialog-description">${product.detail}</p>
+        <p class="eyebrow">${escapeHtml(String(product.category || "").toUpperCase())} / LALOS EDIT</p>
+        <h2>${escapeHtml(product.name)}</h2>
+        <p class="dialog-description">${escapeHtml(product.detail)}</p>
         <strong>${euro(product.price)}</strong>
         <p class="sample-disclaimer">Illustrative sample listing. Availability and final pricing are not confirmed.</p>
-        <button class="button button-dark" type="button" data-modal-add="${product.id}">Add to bag +</button>
+        <button class="button button-dark" type="button" data-modal-add="${escapeHtml(product.id)}">Add to bag +</button>
       </div>
     </div>`;
-  dialog.querySelector(".dialog-close").addEventListener("click",()=>dialog.close());
+  const addButton = dialog.querySelector("[data-modal-add]");
+  const sizes = sizeOptions(product);
+  let sizeSelect;
+
+  if (sizes.length) {
+    const sizeLabel = document.createElement("label");
+    sizeLabel.className = "dialog-size";
+    sizeLabel.textContent = "Size";
+
+    sizeSelect = document.createElement("select");
+    sizeSelect.name = "selected_size";
+    sizeSelect.required = true;
+    const placeholder = new Option("Choose a size", "", true, true);
+    placeholder.disabled = true;
+    sizeSelect.add(placeholder);
+
+    for (const size of sizes) {
+      sizeSelect.add(new Option(size, size));
+    }
+
+    sizeLabel.append(" ", sizeSelect);
+    addButton.before(sizeLabel);
+  }
+
+  addButton.addEventListener("click", () => {
+    if (sizeSelect && !sizeSelect.reportValidity()) return;
+
+    dialog.close();
+    addToCart(product, sizeSelect?.value ?? null);
+  });
+
+  dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
   dialog.showModal();
 }
 
@@ -378,16 +549,18 @@ async function loadLalosProductsFromSupabase() {
       return;
     }
 
-    products = data.map((item, index) => ({
-  id: String(item.id),
-  name: item.name,
-  category: item.category,
-  detail: item.description || "",
-  price: Number(item.price),
-  tag: "LALOS EDIT",
-  image: item.image_url || "",
-  sizes: item.size_options || [],
-}));
+    products = data.map(item => ({
+      id: String(item.id),
+      name: item.name,
+      category: item.category,
+      detail: item.description || "",
+      price: Number(item.price),
+      tag: "LALOS EDIT",
+      image: item.image_url || "",
+      sizes: Array.isArray(item.size_options)
+        ? item.size_options.filter(size => typeof size === "string" && size.trim() !== "")
+        : [],
+    }));
 
     renderProducts();
     renderCart();
