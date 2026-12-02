@@ -626,7 +626,55 @@ panel.innerHTML = `
   </button>
 `;
 await loadAdminProducts();
-  
+const productForm = document.querySelector("#admin-add-product");
+
+productForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const message = document.querySelector("#product-form-message");
+  const submitButton = productForm.querySelector('button[type="submit"]');
+
+  const name = productForm.elements.name.value.trim();
+  const category = productForm.elements.category.value;
+  const description = productForm.elements.description.value.trim();
+  const price = Number(productForm.elements.price.value);
+  const active = productForm.elements.active.checked;
+
+  if (!name || !category || !Number.isFinite(price) || price <= 0) {
+    message.textContent = "Please enter valid product details.";
+    return;
+  }
+
+  submitButton.disabled = true;
+  submitButton.textContent = "SAVING...";
+
+  try {
+    const { error } = await adminClient
+      .from("products")
+      .insert({
+        name,
+        category,
+        description,
+        price,
+        active,
+        image_url: null
+      });
+
+    if (error) throw error;
+
+    message.textContent = "Product added successfully.";
+    productForm.reset();
+    productForm.elements.active.checked = true;
+
+    await loadAdminProducts();
+
+  } catch (error) {
+    message.textContent = "Could not add product: " + error.message;
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "ADD PRODUCT";
+  }
+});  
 document.querySelector("#admin-export").addEventListener(
   "click",
   exportOrdersToExcel
