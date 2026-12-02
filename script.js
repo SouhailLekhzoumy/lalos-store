@@ -366,7 +366,7 @@ async function loadLalosProductsFromSupabase() {
     const client = window.supabase.createClient(config.url, config.publishableKey);
     const { data, error } = await client
       .from("products")
-      .select("id, name, category, description, price, image_url, active")
+      .select("id, name, category, description, price, image_url, active, size_options")
       .eq("active", true)
       .order("created_at", { ascending: false });
 
@@ -379,14 +379,15 @@ async function loadLalosProductsFromSupabase() {
     }
 
     products = data.map((item, index) => ({
-      id: String(item.id),
-      name: item.name,
-      category: item.category,
-      detail: item.description || "",
-      price: Number(item.price),
-      tag: "LALOS EDIT",
-      image: item.image_url || "",
-    }));
+  id: String(item.id),
+  name: item.name,
+  category: item.category,
+  detail: item.description || "",
+  price: Number(item.price),
+  tag: "LALOS EDIT",
+  image: item.image_url || "",
+  sizes: item.size_options || [],
+}));
 
     renderProducts();
     renderCart();
