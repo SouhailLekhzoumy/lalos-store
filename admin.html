@@ -617,6 +617,30 @@ toggleButton.addEventListener("click", async () => {
 });
 
 card.append(editButton, toggleButton);
+    const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.textContent = "DELETE PRODUCT";
+
+deleteButton.addEventListener("click", async () => {
+  if (!confirm(
+    "Permanently delete " + product.name +
+    "? This action cannot be undone."
+  )) return;
+
+  const { error } = await adminClient
+    .from("products")
+    .delete()
+    .eq("id", product.id);
+
+  if (error) {
+    alert("Could not delete product: " + error.message);
+    return;
+  }
+
+  await loadAdminProducts();
+});
+
+card.appendChild(deleteButton);
     container.appendChild(card);
   });
 }
