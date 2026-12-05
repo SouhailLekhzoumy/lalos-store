@@ -258,6 +258,22 @@ body {
   color: #171613;
 }
 
+.order-items {
+  margin: 14px 0;
+}
+
+.order-items summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.order-items ul {
+  margin: 8px 0 0;
+  padding-inline-start: 22px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
 .order-status-row {
   display: flex;
   flex-wrap: wrap;
@@ -660,6 +676,61 @@ card.appendChild(deleteButton);
   });
 }
 
+function createOrderItemsDetails(orderId) {
+  const details = document.createElement("details");
+  details.className = "order-items";
+
+  const summary = document.createElement("summary");
+  summary.textContent = "Order items";
+
+  const message = document.createElement("p");
+  message.setAttribute("role", "status");
+  details.append(summary, message);
+
+  let loading = false;
+  let loaded = false;
+
+  details.addEventListener("toggle", async () => {
+    if (!details.open || loading || loaded) return;
+
+    loading = true;
+    message.textContent = "Loading order items…";
+
+    try {
+      const { data: items, error } = await adminClient
+        .from("order_items")
+        .select("product_name, selected_size, quantity")
+        .eq("order_id", orderId);
+
+      if (error) throw error;
+
+      if (items?.length) {
+        const list = document.createElement("ul");
+        for (const item of items) {
+          const row = document.createElement("li");
+          const size = item.selected_size ? ` · Size ${item.selected_size}` : "";
+          row.textContent = `${item.product_name}${size} × ${item.quantity}`;
+          list.appendChild(row);
+        }
+        details.appendChild(list);
+        message.textContent = "";
+        message.hidden = true;
+      } else {
+        message.textContent = "No items were found for this order.";
+      }
+
+      loaded = true;
+    } catch (error) {
+      console.error("Could not load LALOS order items", error);
+      message.textContent = "Could not load order items. Close and reopen this section to retry.";
+    } finally {
+      loading = false;
+    }
+  });
+
+  return details;
+}
+
 async function loadAdminDashboard() {
   const panel = document.querySelector(".admin-panel");
 
@@ -924,6 +995,8 @@ status.append(orderStatus, paymentStatus);
       : "ACTIVE ORDER";
 
   const address = document.createElement("p"); address.textContent =   "DELIVERY: " +   [order.shipping_address, order.shipping_postcode,    order.shipping_city, order.shipping_country]     .filter(Boolean)     .join(", ");  const phone = document.createElement("p"); phone.textContent = "PHONE: " + (order.customer_phone || "Not provided");  const date = document.createElement("p"); date.textContent = "DATE: " +   new Date(order.created_at).toLocaleString();  const copyButton = document.createElement("button"); copyButton.type = "button"; copyButton.textContent = "COPY ORDER ID";  copyButton.addEventListener("click", async () => {   try {     await navigator.clipboard.writeText(order.id);     copyButton.textContent = "COPIED";   } catch {     alert("Unable to copy the order ID.");   } });  const statusSelect = document.createElement("select"); statusSelect.className = "order-status-select";  ["pending", "processing", "delivered", "cancelled"].forEach(value => {   const option = document.createElement("option");   option.value = value;   option.textContent = value.toUpperCase();   option.selected = order.status === value;   statusSelect.appendChild(option); });  const updateStatusButton = document.createElement("button"); updateStatusButton.type = "button"; updateStatusButton.textContent = "UPDATE STATUS";  updateStatusButton.addEventListener("click", async () => {   const newStatus = statusSelect.value;    if (!confirm("Change this order's status to " + newStatus.toUpperCase() + "?")) {     return;   }    const { error } = await adminClient     .from("orders")     .update({ status: newStatus })     .eq("id", order.id);    if (error) {     alert("Could not update order: " + error.message);     return;   }    await loadAdminDashboard(); });   const paymentSelect = document.createElement("select"); paymentSelect.className = "order-status-select";  ["unpaid", "paid", "refunded"].forEach(value => {   const option = document.createElement("option");   option.value = value;   option.textContent = value.toUpperCase();   option.selected = order.payment_status === value;   paymentSelect.appendChild(option); });  const updatePaymentButton = document.createElement("button"); updatePaymentButton.type = "button"; updatePaymentButton.textContent = "UPDATE PAYMENT";  updatePaymentButton.addEventListener("click", async () => {   const newPaymentStatus = paymentSelect.value;    if (!confirm(     "Change payment status to " + newPaymentStatus.toUpperCase() + "?"   )) return;    const { error } = await adminClient     .from("orders")     .update({ payment_status: newPaymentStatus })     .eq("id", order.id);    if (error) {     alert("Could not update payment: " + error.message);     return;   }    await loadAdminDashboard(); });  card.append(   heading, details, total, status, label,   address, phone, date, copyButton,   statusSelect, updateStatusButton,   paymentSelect, updatePaymentButton );
+
+  card.insertBefore(createOrderItemsDetails(order.id), copyButton);
 
   if (order.archived_at) {
     const restoreButton = document.createElement("button");
