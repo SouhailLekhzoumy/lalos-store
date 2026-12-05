@@ -444,6 +444,7 @@ grid.addEventListener("click", event => {
 renderCart();
 
 function showProductDetails(product) {
+  const sizes = [...new Set(sizeOptions(product))];
   let dialog = document.querySelector("#product-dialog");
   if (!dialog) {
     dialog = document.createElement("dialog");
@@ -464,38 +465,39 @@ function showProductDetails(product) {
         <p class="dialog-description">${escapeHtml(product.detail)}</p>
         <strong>${euro(product.price)}</strong>
         <p class="sample-disclaimer">Illustrative sample listing. Availability and final pricing are not confirmed.</p>
+        ${sizes.length ? `
+        <fieldset class="dialog-size">
+          <legend>Choose size</legend>
+          <div class="dialog-size-options">
+            ${sizes.map(size => `
+              <label class="dialog-size-option">
+                <input type="radio" name="selected_size" value="${escapeHtml(size)}" required>
+                <span>${escapeHtml(size)}</span>
+              </label>`).join("")}
+          </div>
+          <p class="dialog-size-message" role="status"></p>
+        </fieldset>` : ""}
         <button class="button button-dark" type="button" data-modal-add="${escapeHtml(product.id)}">Add to bag +</button>
       </div>
     </div>`;
   const addButton = dialog.querySelector("[data-modal-add]");
-  const sizes = sizeOptions(product);
-  let sizeSelect;
+  const sizeGroup = dialog.querySelector(".dialog-size");
+  const sizeMessage = sizeGroup?.querySelector(".dialog-size-message");
 
-  if (sizes.length) {
-    const sizeLabel = document.createElement("label");
-    sizeLabel.className = "dialog-size";
-    sizeLabel.textContent = "Size";
-
-    sizeSelect = document.createElement("select");
-    sizeSelect.name = "selected_size";
-    sizeSelect.required = true;
-    const placeholder = new Option("Choose a size", "", true, true);
-    placeholder.disabled = true;
-    sizeSelect.add(placeholder);
-
-    for (const size of sizes) {
-      sizeSelect.add(new Option(size, size));
-    }
-
-    sizeLabel.append(" ", sizeSelect);
-    addButton.before(sizeLabel);
-  }
+  sizeGroup?.addEventListener("change", () => {
+    sizeMessage.textContent = "";
+  });
 
   addButton.addEventListener("click", () => {
-    if (sizeSelect && !sizeSelect.reportValidity()) return;
+    const selectedSize = sizeGroup?.querySelector("input:checked");
+    if (sizeGroup && !selectedSize) {
+      sizeMessage.textContent = "Choose a size to add this item to your bag.";
+      sizeGroup.querySelector("input").focus();
+      return;
+    }
 
     dialog.close();
-    addToCart(product, sizeSelect?.value ?? null);
+    addToCart(product, selectedSize?.value ?? null);
   });
 
   dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
