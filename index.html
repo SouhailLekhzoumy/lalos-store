@@ -80,7 +80,7 @@
       <div class="care-intro"><p class="eyebrow">HERE WHEN YOU NEED US</p><h2>A better experience<br><em>starts with care.</em></h2><p>Questions about a product or an upcoming order? Reach out and we'll be happy to help.</p><a class="button button-dark" href="https://mail.google.com/mail/?view=cm&fs=1&to=lekhzoumysouhail1%40gmail.com?subject=LALOS%20customer%20enquiry">Contact LALOS <span>↗</span></a></div>
       <div class="care-details">
         <div class="care-detail"><span>01</span><div><h3>Product questions</h3><p>Ask us about product details, features or availability before making a decision.</p></div></div>
-        <div class="care-detail"><span>02</span><div><h3>Orders and updates</h3><p>When ordering becomes available, this will be the place to get help with order-related questions.</p></div></div>
+        <div class="care-detail"><span>02</span><div><h3>Orders and updates</h3><p>Contact us for help with an order request. Include your order reference if you have one.</p></div></div>
         <div class="care-detail"><span>03</span><div><h3>Delivery and returns</h3><p>Delivery options, costs, timelines and return conditions will be published clearly before sales begin.</p></div></div>
       </div>
     </section>
@@ -88,9 +88,9 @@
     <section class="faq-section" id="faq">
       <div class="faq-heading"><p class="eyebrow">THE DETAILS, MADE SIMPLE</p><h2>Good to<br><em>know.</em></h2><p>Some practical answers about the LALOS catalogue and how to get in touch.</p></div>
       <div class="faq-list">
-        <details><summary>Are the products currently available to buy?</summary><p>The current catalogue is a design preview with illustrative products and prices. These listings do not represent confirmed stock or active offers.</p></details>
-        <details><summary>How can I ask about a product?</summary><p>Use an Enquire link on a product card or email <a href="https://mail.google.com/mail/?view=cm&fs=1&to=lekhzoumysouhail1%40gmail.com">lekhzoumysouhail1@gmail.com</a>. We'll be able to confirm details once real products are selected.</p></details>
-        <details><summary>Do you offer delivery?</summary><p>Delivery services, destinations, costs and estimated times have not yet been set. This information will be displayed before any order is accepted.</p></details>
+        <details><summary>How do I order?</summary><p>You can submit an order request for listed products. Online payment is currently unavailable. Sample products are for browsing only.</p></details>
+        <details><summary>How can I ask about a product?</summary><p>Email <a href="https://mail.google.com/mail/?view=cm&fs=1&to=lekhzoumysouhail1%40gmail.com">lekhzoumysouhail1@gmail.com</a> with the product name and your question.</p></details>
+        <details><summary>Do you offer delivery?</summary><p>Delivery destinations, costs and estimated times are still being finalized.</p></details>
         <details><summary>What is your returns policy?</summary><p>The returns and cancellation information is still being prepared. It will be published before the store starts accepting purchases.</p></details>
         <details><summary>Can I sign up for store updates?</summary><p>The newsletter area is currently a visual preview and does not save email addresses. A working sign-up will be added when an email service is connected.</p></details>
       </div>
@@ -111,7 +111,7 @@
           </div>
         </div></div>
       <div class="product-grid" id="product-grid" aria-live="polite"></div>
-      <p class="catalogue-note">An illustrative first edit. Sample products and prices are for design purposes and are not confirmed stock or offers.</p>
+      <p class="catalogue-note" id="sample-catalogue-note">Sample catalogue. Products and prices are shown for browsing only.</p>
     </section>
 
     <section class="newsletter">
@@ -128,7 +128,12 @@
 <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping bag" aria-hidden="true">
   <div class="cart-head"><div><p class="eyebrow">YOUR SELECTION</p><h2>Your bag <span id="drawer-count">(0)</span></h2></div><button id="cart-close" class="cart-close" type="button" aria-label="Close bag">×</button></div>
   <div id="cart-items" class="cart-items"><p class="cart-empty">Your bag is waiting for something considered.</p></div>
-  <div class="cart-foot"><div class="cart-total"><span>Subtotal</span><strong id="cart-subtotal">€0</strong></div><p class="cart-disclaimer">Sample catalogue only. Prices and availability are illustrative. Checkout and payment are not active.</p><button id="checkout-preview" class="button button-dark checkout-button" type="button">Preview checkout <span>↗</span></button><p id="checkout-message" class="checkout-message" aria-live="polite"></p></div>
+  <div class="cart-foot">
+    <div class="cart-total"><span>Subtotal</span><strong id="cart-subtotal">€0.00</strong></div>
+    <p class="cart-disclaimer" id="cart-disclaimer">Sample products are for browsing only.</p>
+    <button id="checkout-preview" class="button button-dark checkout-button" type="button">Review order <span>↗</span></button>
+    <div id="checkout-message" class="checkout-message" aria-live="polite"></div>
+  </div>
 </aside>
 <!-- Supabase browser client and LALOS public project configuration -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

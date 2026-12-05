@@ -22,10 +22,11 @@ const grid = document.querySelector("#product-grid");
 const searchInput = document.querySelector("#product-search");
 const sortSelect = document.querySelector("#product-sort");
 let activeFilter = "All";
+let showingSampleCatalogue = true;
 
-const euro = value => new Intl.NumberFormat("en-IE", {
-  style:"currency", currency:"EUR", maximumFractionDigits:0
-}).format(value);
+const euro = new Intl.NumberFormat("en-IE", {
+  style: "currency", currency: "EUR"
+}).format;
 
 const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({
   "&": "&amp;",
@@ -252,8 +253,16 @@ function checkoutSummary(entries) {
 checkoutButton.addEventListener("click", () => {
   if (checkoutPending) return;
 
+  const entries = cartEntries();
+  if (!entries.length || showingSampleCatalogue) {
+    checkoutMessage.textContent = entries.length
+      ? "Sample products are for browsing only and cannot be ordered."
+      : "Your shopping bag is empty.";
+    return;
+  }
+
   checkoutMessage.innerHTML = `
-<div class="lalos-order-summary">${checkoutSummary(cartEntries())}</div>
+<div class="lalos-order-summary">${checkoutSummary(entries)}</div>
 
 <form id="lalos-checkout-form" class="lalos-checkout-form">
 
@@ -314,8 +323,9 @@ checkoutButton.addEventListener("click", () => {
     </label>
   </div>
 
-  <button class="button button-dark checkout-button" type="submit">
-    PLACE ORDER <span>↗</span>
+  <p id="lalos-payment-note">No payment will be collected when you submit your request.</p>
+  <button class="button button-dark checkout-button" type="submit" aria-describedby="lalos-payment-note">
+    SUBMIT ORDER REQUEST <span>↗</span>
   </button>
 
   <p id="lalos-order-status" role="status"></p>
@@ -386,11 +396,10 @@ checkoutButton.addEventListener("click", () => {
 
     <p class="eyebrow">LALOS CUSTOMER CARE</p>
 
-    <h3>Thank you for your order.</h3>
+    <h3>Order request received</h3>
 
     <p class="lalos-confirmation-text">
-      Your selection has been successfully received.
-      We're delighted to have you with us.
+      Keep your order reference if you need to contact us about your request.
     </p>
 
     <div class="lalos-confirmation-details">
@@ -404,13 +413,12 @@ checkoutButton.addEventListener("click", () => {
       </div>
       <div>
         <span>Payment status</span>
-        <strong>Awaiting payment</strong>
+        <strong>Unpaid</strong>
       </div>
     </div>
 
     <p class="lalos-confirmation-note">
-      No payment has been collected. We'll provide payment
-      instructions once checkout is officially activated.
+      No payment was collected.
     </p>
   </div>
 `;
@@ -421,7 +429,7 @@ checkoutButton.addEventListener("click", () => {
       status.textContent =
         error.message || "Something went wrong. Please try again.";
       submitButton.disabled = false;
-      submitButton.textContent = "PLACE ORDER";
+      submitButton.textContent = "SUBMIT ORDER REQUEST";
     } finally {
       checkoutPending = false;
     }
@@ -464,7 +472,7 @@ function showProductDetails(product) {
         <h2>${escapeHtml(product.name)}</h2>
         <p class="dialog-description">${escapeHtml(product.detail)}</p>
         <strong>${euro(product.price)}</strong>
-        <p class="sample-disclaimer">Illustrative sample listing. Availability and final pricing are not confirmed.</p>
+        ${showingSampleCatalogue ? '<p class="sample-disclaimer">Sample listing for browsing only.</p>' : ""}
         ${sizes.length ? `
         <fieldset class="dialog-size">
           <legend>Choose size</legend>
@@ -563,6 +571,11 @@ async function loadLalosProductsFromSupabase() {
         ? item.size_options.filter(size => typeof size === "string" && size.trim() !== "")
         : [],
     }));
+
+    showingSampleCatalogue = false;
+    document.querySelector("#sample-catalogue-note")?.setAttribute("hidden", "");
+    const cartDisclaimer = document.querySelector("#cart-disclaimer");
+    if (cartDisclaimer) cartDisclaimer.textContent = "Submit an order request without paying online.";
 
     renderProducts();
     renderCart();
